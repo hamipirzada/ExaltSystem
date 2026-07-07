@@ -1,0 +1,160 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * GoExalt System — global styles.
+ * Editorial enterprise. Restraint over spectacle. Motion is polish only and
+ * every animated surface respects prefers-reduced-motion (Section 3).
+ */
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-cloud text-ink font-sans antialiased;
+    font-feature-settings: 'kern', 'liga', 'calt';
+  }
+
+  /* Editorial headings use the sans by default; serif is opt-in via .font-serif. */
+  h1, h2, h3, h4 {
+    @apply text-balance;
+  }
+
+  /* Visible, high-contrast focus for keyboard users (Section 7 accessibility). */
+  :focus-visible {
+    outline: 2px solid theme('colors.signal.DEFAULT');
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  ::selection {
+    background: theme('colors.signal.DEFAULT');
+    color: white;
+  }
+
+  /* Respect reduced-motion globally as a backstop to per-component guards. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* Page shell width + responsive gutter. */
+  .shell {
+    @apply mx-auto w-full max-w-shell px-gutter;
+  }
+
+  /* Eyebrow / label styling above section headers (Section 3). */
+  .eyebrow {
+    @apply text-2xs font-semibold uppercase tracking-[0.16em] text-slate;
+  }
+
+  /* Hairline rule used to separate editorial rows (replaces card borders). */
+  .hairline {
+    @apply border-line-light;
+  }
+  .hairline-dark {
+    @apply border-line-dark;
+  }
+
+  /* Body prose measure cap. */
+  .measure {
+    @apply max-w-prose;
+  }
+
+  /* Left-rule callout (allowed; a full box is not — Section 8). */
+  .callout {
+    @apply border-l-2 border-signal pl-5 text-ink-90;
+  }
+
+  /* Skip link — visually hidden until focused. */
+  .skip-link {
+    @apply sr-only;
+  }
+  .skip-link:focus {
+    @apply not-sr-only fixed left-4 top-4 z-[100] rounded-sm bg-ink px-4 py-2 text-sm font-medium text-cloud;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .text-pretty {
+    text-wrap: pretty;
+  }
+  /* Underline-on-hover for editorial list rows (no elevation/shadow). */
+  .row-underline {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    background-size: 0% 1px;
+    transition: background-size 0.4s theme('transitionTimingFunction.editorial');
+  }
+  .row-underline:hover {
+    background-size: 100% 1px;
+  }
+}
+
+/*
+ * Client-logo marquee — slow, continuous, seamless horizontal scroll.
+ * The track holds the logo set twice; translating by -50% loops seamlessly.
+ * ~50s per pass (quiet-premium pace). Pauses on hover. Under reduced-motion the
+ * animation is disabled and the duplicate set is hidden, leaving a static row.
+ */
+@keyframes logo-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee {
+  overflow: hidden;
+}
+.marquee__track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  animation: logo-marquee 50s linear infinite;
+}
+.marquee:hover .marquee__track {
+  animation-play-state: paused;
+}
+.marquee__item {
+  flex: none;
+  padding: 0 2.25rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    overflow: visible;
+  }
+  .marquee__track {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 1.5rem;
+    animation: none;
+  }
+  .marquee__dup {
+    display: none;
+  }
+}
